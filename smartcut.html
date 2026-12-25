@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Раскрой профиля</title>
+<style>
+*{box-sizing:border-box}
+html{overflow-anchor:none}
+body{margin:0;background:#f3f5f8;color:#203046;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:clamp(24px,8vh,90px) auto;padding:0 16px}
+h1{font-size:clamp(26px,5vw,36px);letter-spacing:-1px;margin:0 0 20px}
+.card{margin-bottom:16px;background:white;border:1px solid #dce3eb;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px #20304608}
+h2{font-size:19px;margin:0;padding:18px 20px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;background:#eaf0f6;color:#45566b;font-size:14px;font-weight:650;padding:12px 16px;border-top:1px solid #dce3eb;border-bottom:1px solid #dce3eb}
+td{padding:12px 16px;vertical-align:middle}
+th+th,td+td{border-left:1px solid #dce3eb}
+.cell{display:flex;align-items:center;min-width:0;border:1px solid #bac7d6;border-radius:8px;overflow:hidden;background:#fff}
+.cell:focus-within{outline:2px solid #2878cf;outline-offset:1px}
+input{font:inherit;color:inherit;font-size:17px;width:100%;min-width:0;border:0;background:transparent;outline:0;padding:11px 10px}
+.unit{font-size:14px;color:#607188;padding-right:10px}
+button{font:inherit;cursor:pointer}
+#test{border:1px solid #bac7d6;border-radius:7px;background:white;color:#245c9b;padding:7px 14px;margin:0 0 16px}
+#test:hover{background:#eaf0f6}
+.infinity{flex:0 0 43px;align-self:stretch;border:0;border-left:1px solid #bac7d6;background:#f0f4f8;color:#40546c;font-size:25px;line-height:1}
+.infinity[aria-pressed=true]{background:#1769c2;color:#fff}
+.infinity:focus-visible{outline:2px solid #2878cf;outline-offset:-3px}
+.unlimited{width:100%;padding:11px 10px;color:#1769c2;font-size:17px;font-weight:600}
+.rowline td{border-bottom:1px solid #e2e7ee}
+.controls{display:flex;gap:8px;padding:12px 16px;justify-content:flex-start}
+.controls button{border:1px solid #bac7d6;border-radius:7px;background:#fff;color:#245c9b;padding:7px 12px}
+.controls button:disabled{opacity:.45;cursor:default}
+.deleteCol{width:38px}
+.partsTable .lengthCol,.partsTable .quantityCol{width:25%}
+.partsTable td,.partsTable th{padding:5px 6px}
+.partsTable .cell{border-radius:5px}
+.partsTable input{padding:8px 5px;font-size:16px}
+.partsTable .unit{display:none}
+.partsTable input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.partsTable input::-webkit-inner-spin-button,.partsTable input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.partsTable td.deleteCell,.partsTable th.deleteCell{padding:2px}
+
+th.deleteCell,td.deleteCell{padding:4px;text-align:center}
+.deleteRow{border:1px solid #f2c4c4;background:#fff0f0;color:#c62828;border-radius:7px;width:30px;height:32px;font-size:21px;line-height:1}
+.deleteRow:hover{background:#fbd9d9;color:#a51d1d}
+#addPart{background:#1769c2;border-color:#1769c2;color:#fff;font-weight:650;padding:10px 16px}
+#addPart:hover{background:#10559f}
+button:focus-visible{outline:2px solid #2878cf;outline-offset:2px}
+#calculate{border:0;border-radius:8px;background:#1769c2;color:white;font-weight:650;padding:11px 18px}
+#calculate:hover{background:#10559f}
+#result{padding:16px}
+#resultStatus{margin:0;color:#53647a;font-size:14px}
+#resultStatus.error{color:#b42318}
+.resultProfile{margin-top:16px;border-top:1px solid #dce3eb;padding-top:12px}
+.resultProfile h3{font-size:16px;margin:0}
+.groupHeader{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:8px}
+.groupMeta{font-size:14px;font-weight:400;color:#53647a}
+.expandGroup{border:0;background:#edf2f7;color:#40546c;border-radius:5px;width:27px;height:25px;padding:0;font-size:20px;line-height:1;transition:transform .15s}
+.expandGroup[aria-expanded=true]{transform:rotate(90deg)}
+.individualProfile{margin-top:10px}
+.individualProfile h4{font-size:14px;margin:0 0 6px;color:#4a5c71}
+.barScroll{overflow-x:auto;padding-bottom:2px}
+.bar{display:flex;width:100%;height:46px;border:1px solid #aab8c8;border-radius:5px;overflow:hidden;background:#edf0f4}
+.segment{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;color:#14283c;border-right:1px solid #fff9;padding:2px 4px;box-sizing:border-box}
+.segmentNumber{font-size:16px;font-weight:600;line-height:1.15;white-space:nowrap}
+.segment.remainder{background:#e60023;color:#fff}
+.segmentName{font-size:8px;font-weight:400;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:450px){td,th{padding:9px 5px}th{font-size:12px}input{padding:10px 6px}.unit{padding-right:5px}.infinity{flex-basis:34px}.unlimited{padding:10px 6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Раскрой профиля</h1>
+<button id="test" type="button">Тест</button>
+<section class="card">
+<h2>Цельный профиль</h2>
+<table aria-label="Параметры цельного профиля">
+<thead><tr><th scope="col">Длина, см</th><th scope="col">Количество, шт.</th></tr></thead>
+<tbody><tr>
+<td><div class="cell"><input id="length" aria-label="Длина профиля в сантиметрах" type="number" min="0" step="any" inputmode="decimal"><span class="unit">см</span></div></td>
+<td><div class="cell"><input id="quantity" aria-label="Количество профилей" type="number" min="1" step="1" inputmode="numeric" hidden disabled><span id="unlimitedValue" class="unlimited">∞</span><button class="infinity" id="toggle" type="button" aria-label="Безлимитное количество" aria-pressed="true" title="Безлимитное количество">∞</button></div></td>
+</tr></tbody>
+</table>
+</section>
+<section class="card">
+<h2>Детали для нарезки</h2>
+<table class="partsTable" aria-label="Параметры деталей">
+<colgroup><col class="lengthCol"><col class="quantityCol"><col><col class="deleteCol"></colgroup>
+<thead><tr><th scope="col">Длина, см</th><th scope="col">Кол-во, шт.</th><th scope="col">Название</th><th class="deleteCell" aria-label="Удаление"></th></tr></thead>
+<tbody id="parts"></tbody>
+</table>
+<div class="controls"><button id="addPart" type="button">+ Строка</button></div>
+</section>
+<section class="card">
+<h2>Расчёт раскроя</h2>
+<div id="result"><button id="calculate" type="button">Рассчитать</button>
+<p id="resultStatus" role="status" style="margin-top:10px"></p>
+<div id="layouts"></div></div>
+</section>
+<template id="partTemplate"><tr class="rowline">
+<td><div class="cell"><input class="partLength" aria-label="Длина детали в сантиметрах" type="number" min="0" step="any" inputmode="decimal"><span class="unit">см</span></div></td>
+<td><div class="cell"><input class="partQuantity" aria-label="Количество деталей" type="number" min="1" step="1" inputmode="numeric"><span class="unit">шт.</span></div></td>
+<td><div class="cell"><input class="partName" aria-label="Название детали" type="text"></div></td>
+<td class="deleteCell"><button class="deleteRow" type="button" aria-label="Удалить строку" title="Удалить строку">×</button></td>
+</tr></template>
+</main>
+<script>
+const toggle=document.getElementById('toggle');
+const quantity=document.getElementById('quantity');
+const unlimitedValue=document.getElementById('unlimitedValue');
+let unlimited=true;
+toggle.addEventListener('click',()=>{
+ unlimited=!unlimited;
+ toggle.setAttribute('aria-pressed',String(unlimited));
+ quantity.hidden=unlimited;
+ quantity.disabled=unlimited;
+ unlimitedValue.hidden=!unlimited;
+});
+const parts=document.getElementById('parts');
+function addRow(){
+ const row=document.getElementById('partTemplate').content.firstElementChild.cloneNode(true);
+ parts.append(row);
+ row.querySelector('.deleteRow').addEventListener('click',()=>row.remove());
+ const amount=row.querySelector('.partQuantity');
+ amount.addEventListener('input',()=>{
+  if(row===parts.lastElementChild && Number.isInteger(amount.valueAsNumber) && amount.valueAsNumber>0) addRow();
+ });
+ return row;
+}
+document.getElementById('addPart').addEventListener('click',()=>addRow());
+addRow();
+
+function randomInteger(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+document.getElementById('test').addEventListener('click',()=>{
+ document.getElementById('length').value=(Math.random()<0.5 ? 600 : 650);
+ unlimited=true;quantity.value='';quantity.hidden=true;quantity.disabled=true;
+ unlimitedValue.hidden=false;toggle.setAttribute('aria-pressed','true');
+ parts.replaceChildren();
+ const lengths=new Set();
+ while(lengths.size<20) lengths.add(randomInteger(1,220));
+ const testLengths=Array.from(lengths);
+ for(let pair=0;pair<10;pair++){
+  const pairQuantity=randomInteger(1,4);
+  for(let side=0;side<2;side++){
+   const row=addRow();
+   row.querySelector('.partLength').value=testLengths[pair*2+side];
+   row.querySelector('.partQuantity').value=pairQuantity;
+   row.querySelector('.partName').value=String(pair+1);
+  }
+ }
+ clearResult();
+});
+
+// Lengths are stored as thousandths of a centimetre.
+function optimizeCut(stockLength, available, groups) {
+ const total=groups.reduce((n,g)=>n+g.quantity,0);
+ if(total>2000) throw Error('Для одного расчёта доступно до 2000 деталей.');
+ const pieces=[];
+ for(const g of groups){
+  if(g.length>stockLength) throw Error('Деталь длиннее цельного профиля: '+(g.name||formatLength(g.length))+'.');
+  for(let i=0;i<g.quantity;i++) pieces.push(g);
+ }
+ pieces.sort((a,b)=>b.length-a.length);
+ // Best fit decreasing gives a valid starting layout.
+ const bins=[];
+ for(const piece of pieces){
+  let best=-1;
+  for(let i=0;i<bins.length;i++){
+   if(bins[i].left>=piece.length && (best<0 || bins[i].left<bins[best].left)) best=i;
+  }
+  if(best<0){bins.push({left:stockLength-piece.length,parts:[piece]});}
+  else {bins[best].left-=piece.length;bins[best].parts.push(piece);}
+ }
+ const sum=pieces.reduce((n,p)=>n+p.length,0);
+ const lower=Math.ceil(sum/stockLength);
+ let bestBins=bins;
+ // Bounded search improves small layouts when the greedy result exceeds the lower bound.
+ if(pieces.length<=28 && bins.length>lower){
+  let budget=100000;
+  for(let target=lower;target<bestBins.length && budget>0;target++){
+   const trial=Array.from({length:target},()=>({left:stockLength,parts:[]}));
+   function search(index){
+    if(--budget<=0) return false;
+    if(index===pieces.length) return true;
+    const piece=pieces[index],seen=new Set();
+    for(const bin of trial){
+     if(bin.left<piece.length || seen.has(bin.left)) continue;
+     seen.add(bin.left);
+     bin.left-=piece.length;bin.parts.push(piece);
+     if(search(index+1)) return true;
+     bin.parts.pop();bin.left+=piece.length;
+     if(budget<=0) break;
+    }
+    return false;
+   }
+   if(search(0)){bestBins=trial;break;}
+  }
+ }
+ if(bestBins.length>available) throw Error('Недостаточно цельных профилей для найденной раскладки. Увеличь количество или измени размеры.');
+ return {bins:bestBins,proven:bestBins.length===lower,lower};
+}
+function formatLength(n){return (n/1000).toLocaleString('ru-RU',{maximumFractionDigits:3});}
+function readLength(input,label){
+ const n=input.valueAsNumber, scaled=Math.round(n*1000);
+ if(!Number.isFinite(n)||n<=0||!Number.isSafeInteger(scaled)||Math.abs(n*1000-scaled)>0.000001)
+  throw Error(label+': введи положительную длину с точностью до 0,001 см.');
+ return scaled;
+}
+function readQuantity(input,label){
+ const n=input.valueAsNumber;
+ if(!Number.isSafeInteger(n)||n<1) throw Error(label+': введи целое число больше нуля.');
+ return n;
+}
+const resultStatus=document.getElementById('resultStatus');
+const layouts=document.getElementById('layouts');
+function clearResult(){resultStatus.textContent='';resultStatus.classList.remove('error');layouts.replaceChildren();}
+document.querySelector('main').addEventListener('input',clearResult);
+document.getElementById('addPart').addEventListener('click',clearResult);
+document.getElementById('toggle').addEventListener('click',clearResult);
+parts.addEventListener('click',e=>{if(e.target.closest('.deleteRow')) clearResult();});
+document.getElementById('calculate').addEventListener('click',()=>{
+ clearResult();
+ try{
+  const stock=readLength(document.getElementById('length'),'Цельный профиль');
+  const available=unlimited?Infinity:readQuantity(quantity,'Количество профилей');
+  const groups=[];
+  for(const row of parts.children){
+   const length=row.querySelector('.partLength'), count=row.querySelector('.partQuantity');
+   const name=row.querySelector('.partName').value.trim();
+   if(!length.value && !count.value && !name) continue;
+   groups.push({length:readLength(length,'Длина детали'),quantity:readQuantity(count,'Количество деталей'),name});
+  }
+  if(!groups.length) throw Error('Добавь хотя бы одну деталь.');
+  const result=optimizeCut(stock,available,groups);
+  const waste=result.bins.reduce((n,b)=>n+b.left,0);
+  resultStatus.textContent='Профилей: '+result.bins.length+' · Остаток: '+formatLength(waste)+' см'+
+   (result.proven?' · Минимум профилей достигнут.':' · Найдена раскладка.');
+  const colors=[
+   '#a7d3f7','#9cddc7','#f8d894','#c8bdf3','#f2bcb2',
+   '#81b8e8','#b9df9b','#f3b780','#a8c2f2','#e5b3de',
+   '#80d2dc','#d5d987','#e8a9c0','#a9a2e8','#8fc7ae',
+   '#e6c4a0','#a3dce9','#c6d4a0','#d5afd0','#b4c4da'
+  ];
+  const colorMap=new Map(), nameColors=new Map();
+  let nextColor=0;
+  for(const group of groups){
+   const key=group.name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru-RU');
+   if(key && nameColors.has(key)){colorMap.set(group,nameColors.get(key));continue;}
+   const color=colors[nextColor++ % colors.length];
+   if(key) nameColors.set(key,color);
+   colorMap.set(group,color);
+  }
+  const groupedBins=new Map();
+  result.bins.forEach((bin,index)=>{
+   const signatureParts=bin.parts.map(part=>({
+    length:part.length,
+    name:part.name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru-RU')
+   })).sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.length-b.length);
+   const signature=JSON.stringify(signatureParts);
+   if(!groupedBins.has(signature)) groupedBins.set(signature,{bin,indices:[]});
+   groupedBins.get(signature).indices.push(index+1);
+  });
+  Array.from(groupedBins.values()).forEach(({bin,indices})=>{
+   const section=document.createElement('div');section.className='resultProfile';
+   const header=document.createElement('div');header.className='groupHeader';
+   const title=document.createElement('h3');
+   const groupedTitle=(indices.length===1?'Профиль '+indices[0]:'Профили '+indices.join(', '))+
+    (indices.length>1?' · '+indices.length+' шт.':'');
+   function showGroupedTitle(){
+    title.replaceChildren();
+    const first=document.createElement('span');first.textContent='Профиль '+indices[0];title.append(first);
+    if(indices.length>1){
+     const meta=document.createElement('span');meta.className='groupMeta';
+     meta.textContent=', '+indices.slice(1).join(', ');
+     title.append(meta);
+    }
+   }
+   title.textContent=groupedTitle;
+   if(indices.length>1) showGroupedTitle();
+   header.append(title);
+   let individualView;
+   let groupedView;
+   if(indices.length>1){
+    const button=document.createElement('button');button.className='expandGroup';button.type='button';
+    button.textContent='>';button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Показать профили отдельно');
+    header.append(button);
+    groupedView=document.createElement('div');
+    individualView=document.createElement('div');individualView.hidden=true;
+    button.addEventListener('click',()=>{
+     const expanded=button.getAttribute('aria-expanded')!=='true';
+     button.setAttribute('aria-expanded',String(expanded));
+     if(expanded) title.textContent='Профиль '+indices[0];
+     else showGroupedTitle();
+     button.setAttribute('aria-label',expanded?'Сгруппировать профили':'Показать профили отдельно');
+     groupedView.hidden=expanded;individualView.hidden=!expanded;
+    });
+   }
+   section.append(header);
+   function renderBar(target,sourceBin){
+    const scroll=document.createElement('div');scroll.className='barScroll';
+    const bar=document.createElement('div');bar.className='bar';
+    let minimumWidth=2;
+    function appendSegment(length,name,color){
+     const seg=document.createElement('div');seg.className='segment';
+     seg.style.flex=length+' 1 0px';
+     const numberText=formatLength(length);
+     const minWidth=numberText.length*10+10;
+     seg.style.minWidth=minWidth+'px';minimumWidth+=minWidth;
+     if(color) seg.style.background=color;
+     const number=document.createElement('span');number.className='segmentNumber';number.textContent=numberText;seg.append(number);
+     if(name){const label=document.createElement('span');label.className='segmentName';label.textContent=name;seg.append(label);}
+     seg.title=(name?name+' · ':'')+numberText+' см';
+     bar.append(seg);
+    }
+    for(const part of sourceBin.parts) appendSegment(part.length,part.name,colorMap.get(part));
+    if(sourceBin.left){appendSegment(sourceBin.left,'Остаток');bar.lastElementChild.classList.add('remainder');}
+    bar.style.minWidth=minimumWidth+'px';
+    scroll.append(bar);target.append(scroll);
+   }
+   if(indices.length>1){
+    renderBar(groupedView,bin);section.append(groupedView);
+    for(const index of indices){
+     const individual=document.createElement('div');individual.className='individualProfile';
+     if(index!==indices[0]){
+      const subheading=document.createElement('h4');subheading.textContent='Профиль '+index;individual.append(subheading);
+     }
+     renderBar(individual,result.bins[index-1]);individualView.append(individual);
+    }
+    section.append(individualView);
+   }else renderBar(section,bin);
+   layouts.append(section);
+  });
+ }catch(error){resultStatus.classList.add('error');resultStatus.textContent=error.message;}
+});
+
+</script>
+</body>
+</html>
+
