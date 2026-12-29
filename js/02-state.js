@@ -44,6 +44,7 @@ function makeProject() {
   return {
     W: DEFAULT_W,
     H: DEFAULT_H,
+    quantity: 1,
     root: null,
     sideFrames: { left: null, right: null }
   };

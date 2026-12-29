@@ -2,6 +2,13 @@
 // 9. КНОПКИ
 // ============================================================
 function updateButtons() {
+  const btnQuantity = document.getElementById('btnQuantity');
+  if (btnQuantity) {
+    const quantity = Math.max(1, Math.floor(Number(projects[activeProjectIdx]?.quantity) || 1));
+    btnQuantity.textContent = 'Кол-во: ' + quantity;
+    btnQuantity.disabled = previewMode || testMode;
+  }
+
   if (previewMode || testMode) {
     btnAddV.disabled = true;
     btnAddH.disabled = true;
@@ -199,6 +206,16 @@ function aggregateMetricsList(list) {
   return total;
 }
 
+function scaleMetricsByQuantity(metrics, quantity) {
+  const count = Math.max(1, Math.floor(Number(quantity) || 1));
+  const scaled = { ...metrics, hardware: { ...metrics.hardware } };
+  for (const key of ['frame', 'impost', 'sash', 'stop', 'glass', 'sandwich', 'rubber', 'rubberB', 'area', 'total']) {
+    if (typeof scaled[key] === 'number') scaled[key] *= count;
+  }
+  for (const key of Object.keys(scaled.hardware)) scaled.hardware[key] *= count;
+  return scaled;
+}
+
 // Шрифт метража = 15px при базовом 12px, дальше масштабируется
 // пропорционально выбранному размеру шрифта размеров.
 // Ограничен в диапазоне 12..26px, чтобы не разносило модалку.
@@ -215,10 +232,10 @@ function renderMetricsBody() {
 
   let m;
   if (metricsTab === 'all') {
-    const all = projects.map(p => calcProfileLengthsForProject(p));
+    const all = projects.map(p => scaleMetricsByQuantity(calcProfileLengthsForProject(p), p.quantity));
     m = aggregateMetricsList(all);
   } else {
-    m = calcProfileLengths();
+    m = scaleMetricsByQuantity(calcProfileLengths(), projects[activeProjectIdx]?.quantity);
   }
 
   const profileRows = [
@@ -245,6 +262,11 @@ function renderMetricsBody() {
   ];
 
   let html = '';
+
+  const totalQuantity = metricsTab === 'all'
+    ? projects.reduce((sum, p) => sum + Math.max(1, Math.floor(Number(p.quantity) || 1)), 0)
+    : Math.max(1, Math.floor(Number(projects[activeProjectIdx]?.quantity) || 1));
+  html += '<div class="quantity-hint">Изделий: ' + totalQuantity + ' шт.</div>';
 
   html += '<table class="metrics-table">';
   html += '<thead><tr><th>Профили</th><th style="text-align:right">Длина</th></tr></thead><tbody>';
@@ -623,7 +645,8 @@ function rasterizeProjectPage(svgMarkup, project, pageNumber, pageCount, created
         ctx.fillRect(0, 0, width, height);
         ctx.fillStyle = '#222222';
         ctx.font = '28px system-ui, sans-serif';
-        ctx.fillText(`Окно ${pageNumber} из ${pageCount}`, 76, 64);
+        const quantity = Math.max(1, Math.floor(Number(project.quantity) || 1));
+        ctx.fillText(`Окно ${pageNumber} из ${pageCount} · ${quantity} шт.`, 76, 64);
 
         const areaX = 76, areaY = 105, areaW = width - 152, areaH = height - 220;
         const scale = Math.min(areaW / image.naturalWidth, areaH / image.naturalHeight);
@@ -634,7 +657,7 @@ function rasterizeProjectPage(svgMarkup, project, pageNumber, pageCount, created
         const sideFramesForArea = project.sideFrames || {};
         const areaM2 = (project.W * project.H +
           (sideFramesForArea.left ? sideFramesForArea.left.W * sideFramesForArea.left.H : 0) +
-          (sideFramesForArea.right ? sideFramesForArea.right.W * sideFramesForArea.right.H : 0)) / 1_000_000;
+          (sideFramesForArea.right ? sideFramesForArea.right.W * sideFramesForArea.right.H : 0)) * quantity / 1_000_000;
         ctx.fillStyle = '#444444';
         ctx.font = '24px system-ui, sans-serif';
         ctx.textAlign = 'left';
@@ -701,12 +724,12 @@ function printAllProjects() {
   const total = projects.length;
   const pages = projects.map((p, idx) => {
     const svgMarkup = prepareSvgForPrintProject(p);
-    const areaM2 = (p.W * p.H) / 1_000_000;
+    const areaM2 = (p.W * p.H * Math.max(1, Math.floor(Number(p.quantity) || 1))) / 1_000_000;
     return {
       svg: svgMarkup,
       corners: {
         topLeft: String(idx + 1),
-        topRight: 'окон: ' + total,
+        topRight: 'типов окон: ' + total + ', кол-во: ' + Math.max(1, Math.floor(Number(p.quantity) || 1)) + ' шт.',
         bottomRight: areaM2.toFixed(2) + ' м²'
       }
     };

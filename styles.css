@@ -28,6 +28,11 @@ html, body {
 #toolbar button:active:not(:disabled) { background: #fbbf24; color: #1a1a1a; }
 #toolbar button:disabled { background: #333; color: #666; cursor: default; }
 #toolbar button:disabled:active { background: #333; color: #666; }
+#toolbar button.quantity-btn {
+  min-width: 88px;
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
 #toolbar .hint { color: #888; font-size: 12px; margin-left: auto; }
 
 #toolbar button.icon-btn {
@@ -473,6 +478,32 @@ input.dim-input::-webkit-inner-spin-button {
 
 .shape-box { max-width: 420px; }
 .shape-box .metrics-title { margin-bottom: 16px; }
+.quantity-box .metrics-title { margin-bottom: 14px; }
+.quantity-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #ccc;
+  font-size: 14px;
+}
+.quantity-input {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #151515;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.quantity-input:focus { outline: 2px solid #4f46e5; outline-offset: 1px; }
+.quantity-hint {
+  margin-bottom: 16px;
+  color: #999;
+  font-size: 12px;
+}
 .shape-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .shape-choice { min-height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px solid #414141; border-radius: 10px; background: #292929; color: #ddd; font: inherit; cursor: pointer; }
 .shape-choice svg { width: 88px; height: 64px; overflow: visible; }

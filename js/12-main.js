@@ -96,6 +96,7 @@ function serializeState() {
     projects: projects.map(p => ({
       W: p.W,
       H: p.H,
+      quantity: Math.max(1, Math.floor(Number(p.quantity) || 1)),
       root: p.root,
       sideFrames: p.sideFrames || { left: null, right: null }
     })),
@@ -166,7 +167,13 @@ document.addEventListener('visibilitychange', () => {
       projects.length = 0;
       saved.projects.forEach(p => {
         if (!p || !p.root) throw new Error('битый проект');
-        projects.push({ W: p.W, H: p.H, root: p.root, sideFrames: p.sideFrames || { left: null, right: null } });
+        projects.push({
+          W: p.W,
+          H: p.H,
+          quantity: Math.max(1, Math.floor(Number(p.quantity) || 1)),
+          root: p.root,
+          sideFrames: p.sideFrames || { left: null, right: null }
+        });
       });
       if (projects.length === 0) throw new Error('пусто');
 
