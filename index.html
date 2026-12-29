@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>2D редактор окна</title>
-<link rel="stylesheet" href="styles.css?v=compact-quantity-1">
+<link rel="stylesheet" href="styles.css?v=compact-quantity-2">
 </head>
 <body>
 <div id="app">
@@ -80,7 +80,10 @@
          style="display:block; width:100%; height:100%;"></svg>
     <div id="quantityControl" class="quantity-control" aria-label="Количество изделий">
       <button id="btnQuantityDown" class="quantity-step" type="button" aria-label="Уменьшить количество" title="Уменьшить количество">−</button>
-      <button id="btnQuantity" class="quantity-value" type="button" aria-label="Изменить количество" title="Нажмите для точного ввода">1 шт.</button>
+      <label class="quantity-value-wrap" title="Нажмите для точного ввода количества">
+        <input id="btnQuantity" class="quantity-value" type="text" inputmode="none" autocomplete="off" readonly aria-label="Количество изделий" value="1">
+        <span>шт.</span>
+      </label>
       <button id="btnQuantityUp" class="quantity-step" type="button" aria-label="Увеличить количество" title="Увеличить количество">+</button>
     </div>
     <button id="btnDelWin" class="del-win-btn" aria-label="Удалить окно" title="Удалить окно">
@@ -148,19 +151,6 @@
     <div id="metricsBody" class="metrics-body"></div>
     <div class="confirm-actions">
       <button type="button" class="confirm-btn confirm-cancel" id="metricsClose">Закрыть</button>
-    </div>
-  </div>
-</div>
-
-<div id="quantityOverlay" class="confirm-overlay confirm-hidden">
-  <div class="confirm-box quantity-box">
-    <div class="metrics-title">Количество изделий</div>
-    <label class="quantity-label" for="quantityInput">Сколько изделий такого типа?</label>
-    <input id="quantityInput" class="quantity-input" type="number" min="1" max="9999" step="1" inputmode="numeric" value="1">
-    <div class="quantity-hint">Количество учитывается в метраже и PDF.</div>
-    <div class="confirm-actions">
-      <button type="button" class="confirm-btn confirm-cancel" id="quantityCancel">Отмена</button>
-      <button type="button" class="confirm-btn confirm-ok" id="quantityApply">Сохранить</button>
     </div>
   </div>
 </div>

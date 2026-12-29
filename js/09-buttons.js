@@ -7,7 +7,7 @@ function updateButtons() {
   const btnQuantityUp = document.getElementById('btnQuantityUp');
   if (btnQuantity) {
     const quantity = Math.max(1, Math.floor(Number(projects[activeProjectIdx]?.quantity) || 1));
-    btnQuantity.textContent = quantity + ' шт.';
+    btnQuantity.value = quantity;
     const quantityDisabled = previewMode || testMode;
     btnQuantity.disabled = quantityDisabled;
     if (btnQuantityDown) btnQuantityDown.disabled = quantityDisabled || quantity <= 1;
@@ -650,8 +650,13 @@ function rasterizeProjectPage(svgMarkup, project, pageNumber, pageCount, created
         ctx.fillRect(0, 0, width, height);
         ctx.fillStyle = '#222222';
         ctx.font = '28px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Окно ${pageNumber} из ${pageCount}`, 76, 64);
         const quantity = Math.max(1, Math.floor(Number(project.quantity) || 1));
-        ctx.fillText(`Окно ${pageNumber} из ${pageCount} · ${quantity} шт.`, 76, 64);
+        ctx.font = '42px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Кол-во: ${quantity} шт.`, width - 76, 66);
+        ctx.textAlign = 'left';
 
         const areaX = 76, areaY = 105, areaW = width - 152, areaH = height - 220;
         const scale = Math.min(areaW / image.naturalWidth, areaH / image.naturalHeight);
@@ -734,7 +739,7 @@ function printAllProjects() {
       svg: svgMarkup,
       corners: {
         topLeft: String(idx + 1),
-        topRight: 'типов окон: ' + total + ', кол-во: ' + Math.max(1, Math.floor(Number(p.quantity) || 1)) + ' шт.',
+        topRight: 'Кол-во: ' + Math.max(1, Math.floor(Number(p.quantity) || 1)) + ' шт.',
         bottomRight: areaM2.toFixed(2) + ' м²'
       }
     };
@@ -782,7 +787,7 @@ function buildPrintHtml(pages) {
   .page:last-child { page-break-after: auto; }
   .corner { position: absolute; font-size: 12pt; color: #000; }
   .corner.top-left { top: 10mm; left: 10mm; }
-  .corner.top-right { top: 10mm; right: 10mm; }
+  .corner.top-right { top: 9mm; right: 10mm; font-size: 18pt; font-weight: 700; }
   .corner.bottom-right { bottom: 10mm; right: 10mm; }
   .window-wrap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 160mm; height: 160mm; display: flex; align-items: center; justify-content: center; }
   .window-wrap svg { width: 100%; height: 100%; background: transparent; }

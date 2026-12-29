@@ -1,42 +1,37 @@
 // Quantity of identical products for the active project.
 const btnQuantity = document.getElementById('btnQuantity');
-const quantityOverlay = document.getElementById('quantityOverlay');
-const quantityInput = document.getElementById('quantityInput');
-const quantityCancel = document.getElementById('quantityCancel');
-const quantityApply = document.getElementById('quantityApply');
 
 function showQuantityEditor() {
   if (previewMode || testMode) return;
   if (editorCancelFn) editorCancelFn();
   const project = projects[activeProjectIdx];
   if (!project) return;
-  quantityInput.value = String(Math.max(1, Math.floor(Number(project.quantity) || 1)));
-  safeShowOverlay(quantityOverlay);
-  requestAnimationFrame(() => quantityInput.focus());
-}
 
-function hideQuantityEditor() {
-  deadClose(quantityOverlay);
-}
+  const originalQuantity = Math.max(1, Math.floor(Number(project.quantity) || 1));
+  btnQuantity.value = String(originalQuantity);
+  focusAndSelect(btnQuantity);
 
-function applyQuantity() {
-  const project = projects[activeProjectIdx];
-  if (!project) return;
-  const raw = Number(quantityInput.value);
-  if (!Number.isFinite(raw) || raw < 1) {
-    quantityInput.value = '1';
-    quantityInput.focus();
-    return;
+  let done = false;
+  function finish(commit) {
+    if (done) return;
+    done = true;
+    editorCancelFn = null;
+    if (commit) {
+      const typed = Math.floor(Number(btnQuantity.value));
+      project.quantity = Math.max(1, Math.min(9999, Number.isFinite(typed) && typed > 0 ? typed : originalQuantity));
+      saveState();
+    }
+    hideNumpad();
+    render();
   }
-  project.quantity = Math.min(9999, Math.floor(raw));
-  if (project.quantity < 1) project.quantity = 1;
-  saveState();
-  render();
-  hideQuantityEditor();
+
+  editorCancelFn = () => finish(false);
+  showNumpad(key => finish(key === 'ok'));
 }
 
 function changeQuantity(delta) {
   if (previewMode || testMode) return;
+  if (editorCancelFn) editorCancelFn();
   const project = projects[activeProjectIdx];
   if (!project) return;
   const current = Math.max(1, Math.floor(Number(project.quantity) || 1));
@@ -48,13 +43,4 @@ function changeQuantity(delta) {
 btnQuantity.addEventListener('click', showQuantityEditor);
 document.getElementById('btnQuantityDown').addEventListener('click', () => changeQuantity(-1));
 document.getElementById('btnQuantityUp').addEventListener('click', () => changeQuantity(1));
-quantityCancel.addEventListener('click', hideQuantityEditor);
-quantityApply.addEventListener('click', applyQuantity);
-attachOutsideClose(quantityOverlay, hideQuantityEditor);
-quantityInput.addEventListener('keydown', event => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    applyQuantity();
-  }
-});
 
