@@ -35,7 +35,19 @@ function applyQuantity() {
   hideQuantityEditor();
 }
 
+function changeQuantity(delta) {
+  if (previewMode || testMode) return;
+  const project = projects[activeProjectIdx];
+  if (!project) return;
+  const current = Math.max(1, Math.floor(Number(project.quantity) || 1));
+  project.quantity = Math.max(1, Math.min(9999, current + delta));
+  saveState();
+  render();
+}
+
 btnQuantity.addEventListener('click', showQuantityEditor);
+document.getElementById('btnQuantityDown').addEventListener('click', () => changeQuantity(-1));
+document.getElementById('btnQuantityUp').addEventListener('click', () => changeQuantity(1));
 quantityCancel.addEventListener('click', hideQuantityEditor);
 quantityApply.addEventListener('click', applyQuantity);
 attachOutsideClose(quantityOverlay, hideQuantityEditor);

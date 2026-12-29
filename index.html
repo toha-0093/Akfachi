@@ -40,7 +40,6 @@
     </button>
     <button id="btnDel">Удалить</button>
     <button id="btnReset">Сброс</button>
-    <button id="btnQuantity" class="quantity-btn" type="button" title="Количество изделий">Кол-во: 1</button>
     <button id="btnPreview" class="icon-btn" aria-label="Режим просмотра" title="Режим просмотра">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 5c-5 0-9 4-10 7 1 3 5 7 10 7s9-4 10-7c-1-3-5-7-10-7zm0 12c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5zm0-8c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/>
@@ -79,6 +78,11 @@
   <div id="stage">
     <svg id="svg" preserveAspectRatio="xMidYMid meet"
          style="display:block; width:100%; height:100%;"></svg>
+    <div id="quantityControl" class="quantity-control" aria-label="Количество изделий">
+      <button id="btnQuantityDown" class="quantity-step" type="button" aria-label="Уменьшить количество" title="Уменьшить количество">−</button>
+      <button id="btnQuantity" class="quantity-value" type="button" aria-label="Изменить количество" title="Нажмите для точного ввода">1 шт.</button>
+      <button id="btnQuantityUp" class="quantity-step" type="button" aria-label="Увеличить количество" title="Увеличить количество">+</button>
+    </div>
     <button id="btnDelWin" class="del-win-btn" aria-label="Удалить окно" title="Удалить окно">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>

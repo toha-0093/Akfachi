@@ -3,10 +3,15 @@
 // ============================================================
 function updateButtons() {
   const btnQuantity = document.getElementById('btnQuantity');
+  const btnQuantityDown = document.getElementById('btnQuantityDown');
+  const btnQuantityUp = document.getElementById('btnQuantityUp');
   if (btnQuantity) {
     const quantity = Math.max(1, Math.floor(Number(projects[activeProjectIdx]?.quantity) || 1));
-    btnQuantity.textContent = 'Кол-во: ' + quantity;
-    btnQuantity.disabled = previewMode || testMode;
+    btnQuantity.textContent = quantity + ' шт.';
+    const quantityDisabled = previewMode || testMode;
+    btnQuantity.disabled = quantityDisabled;
+    if (btnQuantityDown) btnQuantityDown.disabled = quantityDisabled || quantity <= 1;
+    if (btnQuantityUp) btnQuantityUp.disabled = quantityDisabled || quantity >= 9999;
   }
 
   if (previewMode || testMode) {
