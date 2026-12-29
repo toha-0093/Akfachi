@@ -99,12 +99,12 @@ svg {
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .quantity-control button {
-  height: 46px;
+  height: 34px;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #4f46e5;
   color: #fff;
   box-shadow: 0 4px 12px rgba(0,0,0,0.5);
@@ -114,14 +114,14 @@ svg {
   -webkit-tap-highlight-color: transparent;
 }
 .quantity-step {
-  width: 42px;
-  font-size: 25px;
+  width: 34px;
+  font-size: 20px;
   line-height: 1;
 }
 .quantity-value {
-  min-width: 70px;
-  padding: 0 10px;
-  font-size: 14px;
+  min-width: 54px;
+  padding: 0 7px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
