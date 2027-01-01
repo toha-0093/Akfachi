@@ -198,9 +198,99 @@ function optimizeCut(stockLength, available, groups) {
    if(search(0)){bestBins=trial;break;}
   }
  }
+ // For compact jobs, keep the minimum bar count and prefer a layout with
+ // one longer reusable offcut. Fall back to the fast layout when the bounded
+ // pattern search would be too large.
+ const consolidated=optimizeRemainderPatterns(
+  stockLength,pieces,lower,Math.min(bestBins.length,available)
+ );
+ if(consolidated) bestBins=consolidated;
  if(bestBins.length>available) throw Error('Недостаточно цельных профилей для найденной раскладки. Увеличь количество или измени размеры.');
  return {bins:bestBins,proven:bestBins.length===lower,lower};
 }
+
+function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
+ if(pieces.length>80||maxBins<minBins) return null;
+ const lengths=Array.from(new Set(pieces.map(piece=>piece.length))).sort((a,b)=>b-a);
+ if(lengths.length>8) return null;
+ const buckets=lengths.map(length=>pieces.filter(piece=>piece.length===length));
+ const counts=buckets.map(bucket=>bucket.length);
+ let patternSpace=1;
+ for(let i=0;i<lengths.length;i++){
+  patternSpace*=Math.min(counts[i],Math.floor(stockLength/lengths[i]))+1;
+  if(patternSpace>20000) return null;
+ }
+
+ const patterns=[],vector=Array(lengths.length).fill(0);
+ function buildPatterns(index,fill){
+  if(index===lengths.length){
+   if(fill>0) patterns.push({counts:vector.slice(),fill,left:stockLength-fill});
+   return;
+  }
+  const limit=Math.min(counts[index],Math.floor((stockLength-fill)/lengths[index]));
+  for(let count=0;count<=limit;count++){
+   vector[index]=count;
+   buildPatterns(index+1,fill+count*lengths[index]);
+  }
+ }
+ buildPatterns(0,0);
+ patterns.sort((a,b)=>b.left-a.left||a.fill-b.fill);
+ const patternsByType=lengths.map((_,index)=>patterns
+  .filter(pattern=>pattern.counts[index]>0)
+  .sort((a,b)=>b.fill-a.fill));
+
+ function makeBins(chosen){
+  const offsets=Array(lengths.length).fill(0);
+  return chosen.map(pattern=>{
+   const parts=[];
+   for(let i=0;i<lengths.length;i++){
+    for(let n=0;n<pattern.counts[i];n++) parts.push(buckets[i][offsets[i]++]);
+   }
+   return {left:stockLength-pattern.fill,parts};
+  });
+ }
+
+ for(let target=minBins;target<=maxBins;target++){
+  let budget=100000;
+  const memo=new Map();
+  function pack(remaining,barsLeft){
+   if(--budget<0) return null;
+   let remainingPieces=0,remainingLength=0;
+   for(let i=0;i<lengths.length;i++){
+    remainingPieces+=remaining[i];
+    remainingLength+=remaining[i]*lengths[i];
+   }
+   if(remainingPieces===0) return barsLeft===0?[]:null;
+   if(barsLeft<=0||remainingPieces<barsLeft||remainingLength>barsLeft*stockLength) return null;
+   const key=remaining.join(',')+'|'+barsLeft;
+   if(memo.has(key)) return memo.get(key);
+   const first=remaining.findIndex(count=>count>0);
+   for(const pattern of patternsByType[first]){
+    if(pattern.counts.some((count,index)=>count>remaining[index])) continue;
+    const next=remaining.map((count,index)=>count-pattern.counts[index]);
+    const tail=pack(next,barsLeft-1);
+    if(tail){
+     const result=[pattern,...tail];
+     memo.set(key,result);
+     return result;
+    }
+    if(budget<0) return null;
+   }
+   memo.set(key,null);
+   return null;
+  }
+
+  for(const firstPattern of patterns){
+   if(firstPattern.counts.some((count,index)=>count>counts[index])) continue;
+   const remaining=counts.map((count,index)=>count-firstPattern.counts[index]);
+   const tail=pack(remaining,target-1);
+   if(tail) return makeBins([firstPattern,...tail]);
+   if(budget<0) break;
+  }
+ }
+ return null;
+}
+
 function formatLength(n){return (n/1000).toLocaleString('ru-RU',{maximumFractionDigits:3});}
 function readLength(input,label){
  const n=input.valueAsNumber, scaled=Math.round(n*1000);
@@ -235,7 +325,9 @@ document.getElementById('calculate').addEventListener('click',()=>{
   if(!groups.length) throw Error('Добавь хотя бы одну деталь.');
   const result=optimizeCut(stock,available,groups);
   const waste=result.bins.reduce((n,b)=>n+b.left,0);
+  const longestRemainder=Math.max(0,...result.bins.map(bin=>bin.left));
   resultStatus.textContent='Профилей: '+result.bins.length+' · Остаток: '+formatLength(waste)+' см'+
+   ' · Самый длинный остаток: '+formatLength(longestRemainder)+' см'+
    (result.proven?' · Минимум профилей достигнут.':' · Найдена раскладка.');
   const colors=[
    '#a7d3f7','#9cddc7','#f8d894','#c8bdf3','#f2bcb2',
