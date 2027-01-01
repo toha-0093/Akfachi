@@ -210,19 +210,22 @@ function optimizeCut(stockLength, available, groups) {
 }
 
 function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
- if(pieces.length>80||maxBins<minBins) return null;
+ if(maxBins<minBins||minBins>250) return null;
+ const deadline=performance.now()+8000;
  const lengths=Array.from(new Set(pieces.map(piece=>piece.length))).sort((a,b)=>b-a);
- if(lengths.length>8) return null;
+ if(lengths.length>12) return null;
  const buckets=lengths.map(length=>pieces.filter(piece=>piece.length===length));
  const counts=buckets.map(bucket=>bucket.length);
  let patternSpace=1;
  for(let i=0;i<lengths.length;i++){
   patternSpace*=Math.min(counts[i],Math.floor(stockLength/lengths[i]))+1;
-  if(patternSpace>20000) return null;
+  if(patternSpace>30000) return null;
  }
 
  const patterns=[],vector=Array(lengths.length).fill(0);
+ let patternGenerationTimedOut=false;
  function buildPatterns(index,fill){
+  if(performance.now()>=deadline){patternGenerationTimedOut=true;return;}
   if(index===lengths.length){
    if(fill>0) patterns.push({counts:vector.slice(),fill,left:stockLength-fill});
    return;
@@ -231,9 +234,11 @@ function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
   for(let count=0;count<=limit;count++){
    vector[index]=count;
    buildPatterns(index+1,fill+count*lengths[index]);
+   if(patternGenerationTimedOut) return;
   }
  }
  buildPatterns(0,0);
+ if(patternGenerationTimedOut) return null;
  patterns.sort((a,b)=>b.left-a.left||a.fill-b.fill);
  const patternsByType=lengths.map((_,index)=>patterns
   .filter(pattern=>pattern.counts[index]>0)
@@ -250,11 +255,10 @@ function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
   });
  }
 
- for(let target=minBins;target<=maxBins;target++){
-  let budget=100000;
+ for(let target=minBins;target<=Math.min(maxBins,250);target++){
   const memo=new Map();
   function pack(remaining,barsLeft){
-   if(--budget<0) return null;
+   if(performance.now()>=deadline) return null;
    let remainingPieces=0,remainingLength=0;
    for(let i=0;i<lengths.length;i++){
     remainingPieces+=remaining[i];
@@ -274,7 +278,7 @@ function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
      memo.set(key,result);
      return result;
     }
-    if(budget<0) return null;
+    if(performance.now()>=deadline) return null;
    }
    memo.set(key,null);
    return null;
@@ -285,7 +289,7 @@ function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
    const remaining=counts.map((count,index)=>count-firstPattern.counts[index]);
    const tail=pack(remaining,target-1);
    if(tail) return makeBins([firstPattern,...tail]);
-   if(budget<0) break;
+   if(performance.now()>=deadline) return null;
   }
  }
  return null;
