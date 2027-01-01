@@ -51,6 +51,7 @@ button:focus-visible{outline:2px solid #2878cf;outline-offset:2px}
 #calculate:hover{background:#10559f}
 #result{padding:16px}
 #resultStatus{margin:0;color:#53647a;font-size:14px}
+#calculationNotice{margin:8px 0 0;color:#718096;font-size:11px;line-height:1.35}
 #resultStatus.error{color:#b42318}
 .resultProfile{margin-top:16px;border-top:1px solid #dce3eb;padding-top:12px}
 .resultProfile h3{font-size:16px;margin:0}
@@ -96,6 +97,7 @@ button:focus-visible{outline:2px solid #2878cf;outline-offset:2px}
 <section class="card">
 <h2>Расчёт раскроя</h2>
 <div id="result"><button id="calculate" type="button">Рассчитать</button>
+<p id="calculationNotice" hidden aria-live="polite">Ищем раскладку с цельными длинными остатками. Расчёт может занять до 5 минут.</p>
 <p id="resultStatus" role="status" style="margin-top:10px"></p>
 <div id="layouts"></div></div>
 </section>
@@ -211,7 +213,7 @@ function optimizeCut(stockLength, available, groups) {
 
 function optimizeRemainderPatterns(stockLength,pieces,minBins,maxBins){
  if(maxBins<minBins||minBins>250) return null;
- const deadline=performance.now()+8000;
+ const deadline=performance.now()+300000;
  const lengths=Array.from(new Set(pieces.map(piece=>piece.length))).sort((a,b)=>b-a);
  if(lengths.length>12) return null;
  const buckets=lengths.map(length=>pieces.filter(piece=>piece.length===length));
@@ -309,13 +311,22 @@ function readQuantity(input,label){
 }
 const resultStatus=document.getElementById('resultStatus');
 const layouts=document.getElementById('layouts');
-function clearResult(){resultStatus.textContent='';resultStatus.classList.remove('error');layouts.replaceChildren();}
+const calculateButton=document.getElementById('calculate');
+const calculationNotice=document.getElementById('calculationNotice');
+let calculationInProgress=false;
+function clearResult(){if(calculationInProgress)return;resultStatus.textContent='';resultStatus.classList.remove('error');layouts.replaceChildren();}
 document.querySelector('main').addEventListener('input',clearResult);
 document.getElementById('addPart').addEventListener('click',clearResult);
 document.getElementById('toggle').addEventListener('click',clearResult);
 parts.addEventListener('click',e=>{if(e.target.closest('.deleteRow')) clearResult();});
-document.getElementById('calculate').addEventListener('click',()=>{
+calculateButton.addEventListener('click',async()=>{
+ if(calculationInProgress)return;
+ calculationInProgress=true;
  clearResult();
+ calculateButton.disabled=true;
+ calculationNotice.hidden=false;
+ resultStatus.textContent='Расчёт выполняется…';
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  try{
   const stock=readLength(document.getElementById('length'),'Цельный профиль');
   const available=unlimited?Infinity:readQuantity(quantity,'Количество профилей');
@@ -429,6 +440,7 @@ document.getElementById('calculate').addEventListener('click',()=>{
    layouts.append(section);
   });
  }catch(error){resultStatus.classList.add('error');resultStatus.textContent=error.message;}
+ finally{calculationNotice.hidden=true;calculationInProgress=false;calculateButton.disabled=false;}
 });
 
 </script>
